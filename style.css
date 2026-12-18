@@ -222,8 +222,6 @@ h2 {
   font-size: .85rem;
   font-weight: 600;
 }
-.bib-section h2 { margin-bottom: 9px; }
-
 @media (max-width: 670px) {
   .page { padding-inline: 18px; padding-bottom: 44px; }
   .paper-header { padding: 38px 0 27px; }
