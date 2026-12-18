@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LiveMGT research project on real-time interactive image editing with sparse masked generative transformers.">
+  <title>LiveMGT: Real-Time Interactive Image Editing with Sparse Masked Generative Transformers</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+  <script src="gallery-data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="paper-header">
+      <h1><span class="project-name">LiveMGT:</span> Real-Time Interactive Image Editing with <span class="title-line">Sparse Masked Generative Transformers</span></h1>
+      <p class="authors">Anonymous manuscript</p>
+      <div class="paper-links" role="group" aria-label="Project links">
+        <button type="button" disabled>Code</button>
+        <button type="button" disabled>arXiv</button>
+      </div>
+    </header>
+
+    <figure class="teaser">
+      <div class="wide-figure">
+        <a class="figure-link" href="assets/teaser.webp" aria-label="Open the full-size teaser">
+          <img src="assets/teaser.webp" width="2042" height="709" alt="LiveMGT edits freckles and frame texture with spatial guidance. It gathers a sparse sequence of editable tokens. A plot of Inter-Edit LPIPS versus latency shows the one-step model at 0.48 seconds and the 18-step model at 1.31 seconds.">
+        </a>
+      </div>
+      <div class="stacked-figure">
+        <a class="figure-link" href="assets/teaser.webp" aria-label="Open the full-size teaser">
+          <img src="assets/teaser-editing-and-inputs.webp" width="1110" height="709" alt="Localized edits for freckles and frame texture, alongside the sparse target token representation.">
+          <img src="assets/teaser-tradeoff.webp" width="930" height="709" alt="Inter-Edit speed–quality plot. LiveMGT-Distilled takes 0.48 seconds per image and LiveMGT takes 1.31 seconds per image.">
+        </a>
+      </div>
+      <figcaption>Spatial guidance specifies where to edit. Sparse target tokens retain the surrounding context, and one-step distillation provides a faster operating point.</figcaption>
+    </figure>
+
+    <section class="paper-section text-section" aria-labelledby="abstract-heading">
+      <h2 id="abstract-heading">Abstract</h2>
+      <p id="paper-abstract">Interactive image editing requires rapid, localized modifications while preserving surrounding content. Masked generative transformers (MGTs) provide a natural foundation for this task. Existing editors repeatedly process the full target sequence, including positions outside the edit region. They also recompute reference representations at each decoding step because these representations depend on the evolving target. We present LiveMGT, a spatially conditioned computational framework that jointly addresses spatial computation, temporal reuse, and few-step generation. First, sparse target modeling decouples the editable target from the full-image reference, restricting Transformer computation to user-selected positions while retaining complete source context. Second, prefix attention isolates context throughout training and inference: context queries attend only to context, while target queries attend to context and targets. Fixing all context time conditions allows the first iterative forward pass to build context key–value caches for reuse in subsequent steps. Third, region-aware distillation adapts distribution matching for MGTs to local editing through geometry-guided pseudo-mask sampling and teacher-derived instruction-sensitivity weighting. Together, these components support sparse iterative decoding and geometry-aware one-step regional generation with full-image reference conditioning.</p>
+    </section>
+
+    <section class="paper-section" aria-labelledby="motivation-heading">
+      <h2 id="motivation-heading">Motivation</h2>
+      <figure>
+        <div class="wide-figure">
+          <a class="figure-link" href="assets/motivation.webp" aria-label="Open the full-size motivation figure">
+            <img src="assets/motivation.webp" width="1485" height="408" alt="Two EditMGT decoding trajectories and Inter-Edit token commitment curves show that tokens outside localized edit regions tend to commit earlier.">
+          </a>
+        </div>
+        <div class="stacked-figure">
+          <a class="figure-link" href="assets/motivation.webp" aria-label="Open the full-size motivation figure">
+            <img src="assets/motivation-trajectory.webp" width="738" height="408" alt="Intermediate EditMGT outputs at steps 18, 30 and 36 for a T-shirt color edit and a polished marble texture edit.">
+            <img src="assets/motivation-commitment.webp" width="708" height="408" alt="Mean commitment curves for 32 Inter-Edit images with confidence intervals. Non-edit tokens commit earlier on average.">
+          </a>
+        </div>
+        <figcaption>EditMGT tends to commit tokens outside the editing region earlier. This motivates generating only the selected region while conditioning on the full source image.</figcaption>
+      </figure>
+    </section>
+
+    <section class="paper-section" aria-labelledby="method-heading">
+      <h2 id="method-heading">Method</h2>
+      <figure>
+        <div class="wide-figure">
+          <a class="figure-link" href="assets/pipeline.webp" aria-label="Open the full-size pipeline figure">
+            <img src="assets/pipeline.webp" width="2333" height="1346" alt="LiveMGT pipeline showing sparse target training with full-source conditioning, region-aware distillation, and iterative or one-step inference from spatial guidance and an editing instruction.">
+          </a>
+        </div>
+        <div class="stacked-figure">
+          <a class="figure-link" href="assets/pipeline.webp" aria-label="Open the full-size pipeline figure">
+            <img src="assets/pipeline-sft.webp" width="882" height="1197" alt="Step 1. Sparse-target training with full-image reference conditioning and prefix attention.">
+            <img src="assets/pipeline-distillation.webp" width="1191" height="666" alt="Step 2. Region-aware distillation with geometry-guided pseudo-mask sampling and teacher-adaptive spatial weights.">
+            <img src="assets/pipeline-inference.webp" width="1191" height="528" alt="Step 3. Interactive editing with either the multi-step teacher or the one-step student.">
+          </a>
+        </div>
+        <figcaption>LiveMGT gathers mask-selected target tokens while retaining the full source image as reference. Prefix attention and fixed context time conditioning let iterative decoding reuse the context key–value cache. Region-aware distillation enables generation in a single step.</figcaption>
+      </figure>
+    </section>
+
+    <section class="paper-section demo-section" aria-labelledby="demo-heading">
+      <h2 id="demo-heading">Real-Time Editing Demo</h2>
+      <div class="demo-grid">
+        <figure>
+          <video controls playsinline preload="none" width="1920" height="1080" poster="assets/demo-interactive-poster.webp" aria-label="LiveMGT interactive editing recording">
+            <source src="assets/LiveMGT_Interactive.webm" type="video/webm">
+            <source src="assets/LiveMGT_Interactive.mp4" type="video/mp4">
+            <a href="assets/LiveMGT_Interactive.mp4">Download the interaction recording</a>
+          </video>
+          <figcaption>Interactive editing with brush and box guidance.</figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="none" width="1920" height="1080" poster="assets/demo-comparison-poster.webp" aria-label="LiveMGT decoding comparison for the napkin removal example">
+            <source src="assets/LiveMGT_Comparison.webm" type="video/webm">
+            <source src="assets/LiveMGT_Comparison.mp4" type="video/mp4">
+            <a href="assets/LiveMGT_Comparison.mp4">Download the decoding comparison</a>
+          </video>
+          <figcaption>Decoding comparison for the same napkin removal on an A800.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="paper-section gallery-section" aria-labelledby="gallery-heading">
+      <h2 id="gallery-heading">Gallery</h2>
+      <div id="gallery" hidden>
+        <div class="category-tabs" role="group" aria-label="Gallery categories">
+          <button type="button" data-category="Add" aria-pressed="true">Add</button>
+          <button type="button" data-category="Remove" aria-pressed="false">Remove</button>
+          <button type="button" data-category="Texture" aria-pressed="false">Texture</button>
+          <button type="button" data-category="Replace" aria-pressed="false">Replace</button>
+        </div>
+        <div id="gallery-cases" class="gallery-cases" aria-live="polite"></div>
+      </div>
+      <noscript><p class="caption">Enable JavaScript to browse the editing examples.</p></noscript>
+    </section>
+
+    <section class="paper-section bib-section" aria-labelledby="bibtex-heading">
+      <h2 id="bibtex-heading">BibTeX</h2>
+      <p class="caption">Citation details are pending.</p>
+    </section>
+  </main>
+</body>
+</html>
