@@ -45,7 +45,18 @@ h1 {
 
 .project-name { color: var(--blue); }
 .title-line { display: block; }
-.authors { margin-top: 18px; color: var(--muted); font-size: .94rem; }
+.authors, .affiliations {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  line-height: 1.6;
+}
+
+.authors { gap: 0 .35em; margin-top: 18px; font-size: 1.06rem; }
+.authors span { white-space: nowrap; }
+.affiliations { gap: 0 1.15em; margin-top: 7px; color: var(--muted); font-size: .89rem; }
+.affiliations span { max-width: 100%; }
+.paper-header sup { line-height: 0; }
 
 .paper-links {
   display: flex;
@@ -227,7 +238,8 @@ h2 {
   .paper-header { padding: 38px 0 27px; }
   h1 { font-size: clamp(1.85rem, 6vw, 2.4rem); }
   .title-line { display: inline; }
-  .authors { margin-top: 13px; font-size: .88rem; }
+  .authors { margin-top: 13px; font-size: .96rem; }
+  .affiliations { font-size: .82rem; }
   .wide-figure { display: none; }
   .stacked-figure { display: block; }
   .stacked-figure img + img { margin-top: 10px; }
